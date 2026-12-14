@@ -216,6 +216,7 @@ button{width:48%;height:52px;margin-top:10px;font-size:15px}
 <div id="pad">Touchpad</div>
 <button onclick="acao('click',{button:'left'})">Clique esquerdo</button>
 <button onclick="acao('click',{button:'right'})">Clique direito</button>
+<button onclick="acao('click',{button:'middle'})">Clique do meio</button>
 <button onclick="acao('scroll',{amount:3})">Rolar para cima</button>
 <button onclick="acao('scroll',{amount:-3})">Rolar para baixo</button>
 <p id="status">Conectado</p>
