@@ -1,0 +1,4 @@
+.mouseqr-venv/
+__pycache__/
+*.py[cod]
+mouseqr.png
