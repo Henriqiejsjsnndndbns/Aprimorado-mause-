@@ -1,0 +1,2 @@
+pyautogui>=0.9.54
+qrcode[pil]>=7.4.2
