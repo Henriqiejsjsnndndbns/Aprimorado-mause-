@@ -224,6 +224,7 @@ const base="__BASE__";
 const pad=document.getElementById("pad");
 const status=document.getElementById("status");
 let ativo=false,x=0,y=0,fila=Promise.resolve();
+let movido=false,ultimoX=0,ultimoY=0;
 
 function acao(tipo,dados){
  fila=fila.then(async()=>{
@@ -238,16 +239,16 @@ function acao(tipo,dados){
 }
 
 pad.addEventListener("pointerdown",e=>{
- ativo=true;x=e.clientX;y=e.clientY;
+ ativo=true;x=e.clientX;y=e.clientY;ultimoX=x;ultimoY=y;movido=false;
  pad.setPointerCapture(e.pointerId);
 });
 pad.addEventListener("pointermove",e=>{
  if(!ativo)return;
  const dx=Math.round(e.clientX-x),dy=Math.round(e.clientY-y);
  x=e.clientX;y=e.clientY;
- if(dx||dy)acao("move",{dx,dy});
+ if(dx||dy){if(Math.abs(e.clientX-ultimoX)+Math.abs(e.clientY-ultimoY)>3)movido=true;acao("move",{dx,dy});}
 });
-pad.addEventListener("pointerup",()=>ativo=false);
+pad.addEventListener("pointerup",()=>{ativo=false;if(!movido)acao("click",{button:"left"});});
 pad.addEventListener("pointercancel",()=>ativo=false);
 </script>
 </html>
@@ -290,9 +291,10 @@ pad.addEventListener("pointercancel",()=>ativo=false);
 
                     elif caminho == base + "/click":
                         botao = dados.get("button")
-                        if botao not in ("left", "right"):
-                            raise ValueError("Botão inválido")
-                        pyautogui.click(button=botao)
+                        cliques = dados.get("clicks", 1)
+                        if botao not in ("left", "right", "middle") or cliques not in (1, 2):
+                            raise ValueError("Botão ou quantidade de cliques inválida")
+                        pyautogui.click(button=botao, clicks=cliques, interval=0.08)
 
                     else:
                         quantidade = dados.get("amount")
