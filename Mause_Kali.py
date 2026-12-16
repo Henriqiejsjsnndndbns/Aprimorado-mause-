@@ -57,6 +57,22 @@ def apt_install(packages):
         result = run(prefix + ["apt-get", "install", "-y"] + packages, timeout=600)
     except subprocess.CalledProcessError as exc:
         detail = (exc.stderr or exc.stdout or str(exc)).strip()
+        if any(term in detail.lower() for term in (
+            "não foi possível localizar", "não foi possível encontrar",
+            "unable to locate package", "has no installation candidate"
+        )):
+            policy = subprocess.run(
+                ["apt-cache", "policy"] + packages,
+                text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT
+            ).stdout.strip()
+            raise SystemExit(
+                "O APT não encontrou o pacote: " + ", ".join(packages) + "\\n"
+                "Não vou trocar seus repositórios automaticamente.\\n"
+                "O pacote existe no Kali Rolling; confira se os repositórios "
+                "oficiais do Kali estão habilitados e atualizados.\\n"
+                "Diagnóstico do APT:\\n" + (policy or "Nenhuma versão candidata.") +
+                "\\nErro original: " + detail[-700:]
+            )
         raise SystemExit("Falha no APT: " + detail[-1200:])
     except subprocess.TimeoutExpired:
         raise SystemExit("O APT demorou demais. Verifique a internet e tente novamente.")
@@ -123,7 +139,19 @@ def ensure_x11():
 def ensure_wayland():
     global YDOTOOL_SOCKET
 
-    ensure_commands(["ydotool", "ydotoold"], ["ydotool"])
+    # Nas versões atuais do Kali, o pacote ydotool inclui o daemon ydotoold.
+    # Em instalações antigas, o daemon pode estar em pacote separado.
+    if not shutil.which("ydotool"):
+        apt_install(["ydotool"])
+    if not shutil.which("ydotoold"):
+        # Compatibilidade com distribuições que ainda separam o daemon.
+        apt_install(["ydotoold"])
+    missing = [cmd for cmd in ("ydotool", "ydotoold") if not shutil.which(cmd)]
+    if missing:
+        raise SystemExit(
+            "Após a instalação ainda faltam: " + ", ".join(missing) +
+            ". Confira os repositórios oficiais do Kali e execute apt update."
+        )
     runtime = os.environ.get("XDG_RUNTIME_DIR")
     if not runtime:
         raise SystemExit("XDG_RUNTIME_DIR não existe nesta sessão Wayland.")
