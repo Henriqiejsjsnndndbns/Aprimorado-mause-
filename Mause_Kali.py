@@ -59,6 +59,7 @@ def apt_install(packages):
         detail = (exc.stderr or exc.stdout or str(exc)).strip()
         if any(term in detail.lower() for term in (
             "não foi possível localizar", "não foi possível encontrar",
+            "não é possível encontrar", "não é possível localizar",
             "unable to locate package", "has no installation candidate"
         )):
             policy = subprocess.run(
