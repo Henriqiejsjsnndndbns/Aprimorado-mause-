@@ -162,7 +162,7 @@ def click_mouse(button):
         input_command("click", "1" if button == "left" else "3")
     else:
         # Linux input event codes: BTN_LEFT=0x110, BTN_RIGHT=0x111.
-        code = "0x110" if button == "left" else "0x111"
+        code = "0xC0" if button == "left" else "0xC1"
         input_command("click", code)
 
 
